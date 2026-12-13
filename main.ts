@@ -18,7 +18,7 @@ import { createInterface } from 'node:readline';
 const SOL = 1_000_000_000n;
 const STAKE = SOL / 10n; // 0.10 SOL target; the 1%-of-reserve cap usually binds first
 const MIN_STAKE = SOL / 50n; // 0.02 SOL: below this a round trip is pointless
-const MAX_SLIPPAGE_BPS = 2500; // latency is 2 slots; curves move fast
+const MAX_SLIPPAGE_BPS = 300; // latency is 2 slots; curves move fast
 const ENTRY_MIN_RESERVE = 8n * SOL; // real SOL reserve before we join
 const ENTRY_MIN_BUY_VOL = 6n * SOL;
 const ENTRY_MIN_BUYS = 15;
