@@ -16,25 +16,25 @@ import { createInterface } from 'node:readline';
 
 // ------------------------------------------------------------------ tuning
 const SOL = 1_000_000_000n;
-const STAKE = SOL / 5n; // 0.20 SOL target per position
+const STAKE = SOL / 10n; // 0.10 SOL target; the 1%-of-reserve cap usually binds first
 const MIN_STAKE = SOL / 50n; // 0.02 SOL: below this a round trip is pointless
 const MAX_SLIPPAGE_BPS = 2500; // latency is 2 slots; curves move fast
-const ENTRY_MIN_RESERVE = 3n * SOL; // real SOL reserve before we join
-const ENTRY_MIN_BUY_VOL = 2n * SOL;
-const ENTRY_MIN_BUYS = 8;
-const ENTRY_MIN_BUYERS = 5;
-const ENTRY_MIN_BUY_SHARE = 0.62; // buy volume / total volume
-const ENTRY_MIN_MULT = 1.15; // price vs creation price
-const ENTRY_MAX_MULT = 3.2; // above this we are chasing the top
-const ENTRY_MIN_AGE_SLOTS = 25;
-const ENTRY_MAX_AGE_SLOTS = 6000; // ~40 minutes: stale curves rarely revive
+const ENTRY_MIN_RESERVE = (3n * SOL) / 2n; // real SOL reserve before we join
+const ENTRY_MIN_BUY_VOL = SOL;
+const ENTRY_MIN_BUYS = 4;
+const ENTRY_MIN_BUYERS = 3;
+const ENTRY_MIN_BUY_SHARE = 0.55; // buy volume / total volume
+const ENTRY_MIN_MULT = 1.0; // price vs creation price
+const ENTRY_MAX_MULT = 1.8; // above this we are chasing the top
+const ENTRY_MIN_AGE_SLOTS = 0;
+const ENTRY_MAX_AGE_SLOTS = 400; // ~40 minutes: stale curves rarely revive
 const MOMENTUM_SLOTS = 250; // look-back for the recent-rise check
-const MOMENTUM_MIN_RISE = 1.06;
-const STOP_LOSS = 0.68; // exit at -32% from entry price
-const TRAIL_ARM = 1.45; // trailing stop arms after +45%
-const TRAIL_GIVEBACK = 0.72; // then exit 28% under the peak
-const TAKE_PROFIT = 2.6; // bank a near-triple outright
-const MAX_HOLD_SLOTS = 9000; // ~60 minutes, then free the slot
+const MOMENTUM_MIN_RISE = 0.98;
+const STOP_LOSS = 0.72; // exit at -32% from entry price
+const TRAIL_ARM = 2.0; // trailing stop arms after +45%
+const TRAIL_GIVEBACK = 0.6; // then exit 28% under the peak
+const TAKE_PROFIT = 4.5; // bank a near-triple outright
+const MAX_HOLD_SLOTS = 2500; // ~60 minutes, then free the slot
 const LATE_SLOT = 34000; // after this, prioritise the 20-coin guardrail
 const TARGET_COINS = 24;
 
