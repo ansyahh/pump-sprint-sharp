@@ -16,7 +16,7 @@ import { createInterface } from 'node:readline';
 
 // ------------------------------------------------------------------ tuning
 const SOL = 1_000_000_000n;
-const STAKE = SOL / 4n; // 0.25 SOL target; the 1%-of-reserve cap usually binds first // 0.10 SOL target; the 1%-of-reserve cap usually binds first
+const STAKE = (3n * SOL) / 20n; // 0.15 SOL target; the 1%-of-reserve cap usually binds first // 0.25 SOL target; the 1%-of-reserve cap usually binds first // 0.10 SOL target; the 1%-of-reserve cap usually binds first
 const MIN_STAKE = SOL / 50n; // 0.02 SOL: below this a round trip is pointless
 const MAX_SLIPPAGE_BPS = 300; // latency is 2 slots; curves move fast
 const ENTRY_MIN_RESERVE = 4n * SOL; // real SOL reserve before we join
@@ -36,7 +36,7 @@ const TRAIL_ARM = 1.35; // trailing stop arms after +45%
 const TRAIL_GIVEBACK = 0.85; // then exit 28% under the peak
 const TAKE_PROFIT = 1.5; // bank a near-triple outright
 const MAX_HOLD_SLOTS = 3000; // ~60 minutes, then free the slot
-const LATE_SLOT = 34000; // after this, prioritise the 20-coin guardrail
+const LATE_SLOT = 42000; // after this, prioritise the 20-coin guardrail
 const TARGET_COINS = 24;
 
 // ------------------------------------------------------------------ types
@@ -225,7 +225,7 @@ function entryScore(c: Curve, slot: number, late: boolean): number {
   if (c.firstPrice <= 0 || p <= 0) return -1;
   const mult = p / c.firstPrice;
   if (mult < ENTRY_MIN_MULT || mult > ENTRY_MAX_MULT) return -1;
-  if (p > c.peakPrice * (late ? 0.78 : ENTRY_MAX_PEAK_FRAC)) return -1;
+  if (p > c.peakPrice * (late ? 0.7 : ENTRY_MAX_PEAK_FRAC)) return -1;
   const rise = recentRise(c, slot);
   if (rise < (late ? 1.0 : MOMENTUM_MIN_RISE)) return -1;
   // Prefer deep reserves, broad buying, and a rising tape; penalise vertical.
