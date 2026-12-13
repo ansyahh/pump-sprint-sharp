@@ -19,22 +19,23 @@ const SOL = 1_000_000_000n;
 const STAKE = SOL / 10n; // 0.10 SOL target; the 1%-of-reserve cap usually binds first
 const MIN_STAKE = SOL / 50n; // 0.02 SOL: below this a round trip is pointless
 const MAX_SLIPPAGE_BPS = 300; // latency is 2 slots; curves move fast
-const ENTRY_MIN_RESERVE = 8n * SOL; // real SOL reserve before we join
-const ENTRY_MIN_BUY_VOL = 6n * SOL;
-const ENTRY_MIN_BUYS = 15;
-const ENTRY_MIN_BUYERS = 10;
-const ENTRY_MIN_BUY_SHARE = 0.6; // buy volume / total volume
-const ENTRY_MIN_MULT = 1.2; // price vs creation price
-const ENTRY_MAX_MULT = 2.2; // above this we are chasing the top
+const ENTRY_MIN_RESERVE = 6n * SOL; // real SOL reserve before we join
+const ENTRY_MIN_BUY_VOL = 4n * SOL;
+const ENTRY_MIN_BUYS = 12;
+const ENTRY_MIN_BUYERS = 8;
+const ENTRY_MIN_BUY_SHARE = 0.5; // buy volume / total volume
+const ENTRY_MIN_MULT = 0.9; // price vs creation price
+const ENTRY_MAX_MULT = 3.5; // above this we are chasing the top
 const ENTRY_MIN_AGE_SLOTS = 0;
-const ENTRY_MAX_AGE_SLOTS = 3000; // ~40 minutes: stale curves rarely revive
-const MOMENTUM_SLOTS = 250; // look-back for the recent-rise check
-const MOMENTUM_MIN_RISE = 1.05;
-const STOP_LOSS = 0.78; // exit at -32% from entry price
-const TRAIL_ARM = 1.6; // trailing stop arms after +45%
-const TRAIL_GIVEBACK = 0.7; // then exit 28% under the peak
-const TAKE_PROFIT = 3.0; // bank a near-triple outright
-const MAX_HOLD_SLOTS = 4000; // ~60 minutes, then free the slot
+const ENTRY_MAX_AGE_SLOTS = 12000; // ~40 minutes: stale curves rarely revive
+const MOMENTUM_SLOTS = 250;
+const ENTRY_MAX_PEAK_FRAC = 0.65; // only buy after a real pullback from the peak // look-back for the recent-rise check
+const MOMENTUM_MIN_RISE = 1.0;
+const STOP_LOSS = 0.8; // exit at -32% from entry price
+const TRAIL_ARM = 1.35; // trailing stop arms after +45%
+const TRAIL_GIVEBACK = 0.85; // then exit 28% under the peak
+const TAKE_PROFIT = 1.6; // bank a near-triple outright
+const MAX_HOLD_SLOTS = 3000; // ~60 minutes, then free the slot
 const LATE_SLOT = 34000; // after this, prioritise the 20-coin guardrail
 const TARGET_COINS = 24;
 
@@ -224,6 +225,7 @@ function entryScore(c: Curve, slot: number, late: boolean): number {
   if (c.firstPrice <= 0 || p <= 0) return -1;
   const mult = p / c.firstPrice;
   if (mult < ENTRY_MIN_MULT || mult > ENTRY_MAX_MULT) return -1;
+  if (p > c.peakPrice * ENTRY_MAX_PEAK_FRAC) return -1;
   const rise = recentRise(c, slot);
   if (rise < (late ? 1.0 : MOMENTUM_MIN_RISE)) return -1;
   // Prefer deep reserves, broad buying, and a rising tape; penalise vertical.
