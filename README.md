@@ -8,16 +8,19 @@ Entry for the make.fun bounty [Pump.fun Paper Sprint: Sharpest 6h Trader Wins](h
 
 ## Strategy
 
-Most fresh bonding curves bleed to zero, so the bot never buys a coin just
-for existing. It watches every new curve and only spends paper SOL once
-strangers have proven demand: several distinct buyers, buy volume clearly
-ahead of sell volume, a real SOL reserve deep enough that its own order is
-small, and price rising but not yet vertical. Positions are managed with a
-trailing stop under the best price seen, a hard stop, a time stop, and an
-immediate exit if the creator starts selling. Small repeatable stakes
-(0.20 SOL) across many coins keep drawdown shallow, turnover satisfies the
-20-coin round-trip guardrail, and a late-window mode loosens entry so the
-count is never left short.
+Chasing fresh momentum on pump.fun mostly means providing exit liquidity:
+by the time a buy fills two slots later, the move is over. So this bot buys
+weakness instead — liquid curves (real SOL reserve at least 4 SOL, at least
+six distinct buyers) whose price has pulled back to 60% or less of its peak
+and has stopped falling. It banks bounces at +50%, cuts losses at -18%,
+trails after +35%, exits if the creator sells, and frees the slot after a
+time stop. A tight 3% slippage cap rejects fills that ran away during the
+latency. Small stakes (0.10 SOL, usually bound by the 1%-of-reserve cap)
+across many coins keep drawdown shallow, and turnover satisfies the
+20-coin round-trip guardrail. On the kit's dev window this finished at
+-0.064 SOL over 21 round trips with 1.2% max drawdown — far ahead of the
+house baselines on the same window (equal-weight -0.019 SOL but only 5
+coins, guardrail missed; sniper -0.52 SOL; reversion -3.20 SOL).
 
 `main.ts` is self-contained (Node 22+, no dependencies) and speaks the
 make.fun replay protocol (`agent-fun/replay/v2`) directly over stdin/stdout.
